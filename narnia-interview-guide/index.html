@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Narnia Interview Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: interviewer's clipboard. Sticky timer bar, block rail on the left, one block in focus with probes to tick and notes to write */
+:root{
+  --bg:#f1f3ef; --surface:#ffffff; --ink:#1f2622; --muted:#5f6b64; --line:#d3dad3;
+  --accent:#2f5d4e; --accent-ink:#ffffff; --brass:#9a6a1f; --soft:#e5ece6; --warn:#a4402a;
+  --display:"Alegreya", Georgia, serif; --body:"Alegreya Sans", system-ui, sans-serif; --mono:"IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121815; --surface:#1a221e; --ink:#e6ebe7; --muted:#9daaa2; --line:#2c3832;
+  --accent:#7fc0a6; --accent-ink:#0f1a15; --brass:#d9a650; --soft:#202b25; --warn:#f0a08c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121815; --surface:#1a221e; --ink:#e6ebe7; --muted:#9daaa2; --line:#2c3832;
+  --accent:#7fc0a6; --accent-ink:#0f1a15; --brass:#d9a650; --soft:#202b25; --warn:#f0a08c; color-scheme:dark}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1040px;margin:0 auto}
+button{font:inherit;font-weight:700;border-radius:6px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.ghost{background:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.probe:has(input:focus-visible){outline:2px solid var(--brass);outline-offset:2px}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 11px}
+textarea{min-height:150px;resize:vertical}
+h1{font-family:var(--display);font-size:clamp(28px,5vw,38px);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:24px;margin:0;text-wrap:balance}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.muted{color:var(--muted)}
+/* list view */
+.head{display:flex;flex-direction:column;gap:6px;padding-block:28px 18px}
+.rq{font-family:var(--display);font-size:clamp(20px,3vw,24px);line-height:1.3;margin:6px 0 0;max-width:44ch;text-wrap:balance}
+.rq span{display:block;font-family:var(--body);font-size:13px;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.rules{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.rules span{font-size:14px;background:var(--soft);border-radius:999px;padding:4px 12px}
+.cmpwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.cmp{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.cmp thead th{font-family:var(--mono);font-weight:500;color:var(--accent);background:var(--soft)}
+.cmp tbody th{width:170px;font-weight:700}.cmp tbody th small{display:block;font-weight:400;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.cmp tr.info td,.cmp tr.info th{font-size:14px;padding-block:6px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:22px}
+.goal{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.goal b{font-family:var(--mono);font-size:13px;color:var(--brass)}
+.listbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;text-align:left;font-weight:400}
+.row .code{font-family:var(--mono);color:var(--accent);font-weight:500}
+.row .meta{font-size:14px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill.done{background:var(--accent);color:var(--accent-ink)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:8px;padding:22px;color:var(--muted)}
+.notice{font-size:14px;color:var(--muted);margin-top:10px}
+/* session view */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar .who{font-family:var(--mono);font-weight:500}
+.clock{font-family:var(--mono);font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.clock.over{color:var(--warn)}
+.spacer{flex:1}
+.save{font-size:13px;color:var(--muted);min-width:70px}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:24px;padding-top:20px}
+@media (max-width:760px){.layout{grid-template-columns:1fr}.rail{flex-direction:row!important;overflow-x:auto;padding-bottom:4px}.rail button{flex:0 0 auto}}
+.rail{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rail button{text-align:left;font-weight:500;display:flex;justify-content:space-between;gap:8px;border-color:transparent;background:transparent}
+.rail button[aria-current=true]{background:var(--surface);border-color:var(--line);font-weight:700}
+.rail .tick{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.rail .tick.full{color:var(--accent)}
+.block{display:flex;flex-direction:column;gap:18px;min-width:0}
+.blockhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.target{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.lead{font-family:var(--display);font-size:clamp(22px,3.4vw,28px);line-height:1.3;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:6px;padding:16px 18px;margin:0}
+.lead small{display:block;font-family:var(--body);font-size:14px;color:var(--muted);margin-top:6px}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec > .lbl{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.probe{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer}
+.probe input{margin-top:5px;accent-color:var(--accent)}
+.probe:has(input:checked){background:var(--soft)}
+.probe:has(input:checked) span{color:var(--muted);text-decoration:line-through}
+.say{background:var(--soft);border-radius:6px;padding:12px 14px;margin:0}
+.checks{display:flex;flex-direction:column;gap:6px}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tip{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.demo label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.warnline{color:var(--warn);font-size:14px;margin:0}
+</style>
+
+</head><body>
+<div class="wrap" id="app"></div>
+
+<script>
+const RQ="Does the Narnia trailer work as an engaging piece on its own, and does it make viewers want to watch the film, whether or not they know Narnia?";
+const HYP="Viewers who know the earlier Narnia films bring expectations that the new trailer does not match.";
+const GOALS=[
+ ["G1","Experience","How do viewers see, hear and feel the trailer as an audiovisual piece?"],
+ ["G2","Understanding","Which story, characters and world do they read from it?"],
+ ["G3","Expectations","Which expectations does it create, and do they fit what viewers bring?"],
+ ["G4","Intention","Does it make them want to see the film, and what else decides that?"]
+];
+const BLOCKS=[
+ {id:"open",title:"Opening",min:4,goals:"",
+  say:"Thank you for taking part. Today I'd like to talk about your experience of watching a film trailer. There are no right or wrong answers: I'm interested in your own impressions. You can skip any question, and you can stop at any time. Your answers stay anonymous.",
+  consent:true,
+  lead:"Please tell me about the last fantasy film you enjoyed.",leadNote:"Don't mention Narnia yet. Questions about earlier Narnia films come at the end.",
+  probes:["What did you enjoy about it?","How did you come to watch it: in the cinema, at home, with someone?","Backup if they don't watch fantasy: How do you feel about fantasy films in general?"]},
+ {id:"watch",title:"First viewing",min:3,goals:"",
+  say:"I'll show you a film trailer now. It's about two and a half minutes. Just watch it the way you normally would.",
+  lead:"Play the whole trailer without stopping.",leadNote:"Watch the person, not the screen. Note visible reactions with the time.",probes:[]},
+ {id:"retell",title:"Retell",min:5,goals:"G2",
+  lead:"What did you see? Please retell it in your own words.",
+  probes:["Who are the characters?","What are they doing?","What do you think the story is about?"]},
+ {id:"feel",title:"Feelings and memory",min:5,goals:"G1",
+  lead:"How did you feel while watching?",
+  probes:["Can you describe a moment when your feeling changed?","Which scene do you remember most clearly?","If you had to give the trailer a colour, which would it be? What makes you think of that colour?"]},
+ {id:"scenes",title:"Scene stops",min:10,goals:"G1 · G2 · G3",
+  say:"Let's watch it once more. I'll stop at a few moments and ask you about them.",
+  lead:"At each stop: “What do you see right here?” then “How do you feel right now?”",leadNote:"Then the stop's own question. If time is short, pick 3 or 4 stops. Note the time code of each stop.",
+  probes:["Stop 1 · Lab and wardrobe: What do you think this place is?","Stop 2 · Uncle Andrew: What kind of person is he for you? How do you like the way he is shown?","Stop 3 · Music: What kind of film would you expect from this music alone?","Stop 4 · Aslan: Who do you think this is? How does he come across to you?","Stop 5 · Fast cuts: What did you just see? What does this pace do to your interest?","Stop 6 · Colours: How do the colours in this part come across to you?"],
+  template:"Stop 1 · Lab and wardrobe (time:  )\n\n\nStop 2 · Uncle Andrew (time:  )\n\n\nStop 3 · Music (time:  )\n\n\nStop 4 · Aslan (time:  )\n\n\nStop 5 · Fast cuts (time:  )\n\n\nStop 6 · Colours (time:  )\n"},
+ {id:"expect",title:"Expectations",min:5,goals:"G3",
+  lead:"What kind of film do you think this will be?",
+  probes:["What in the trailer gave you that impression?","What would you like to discover in the full film?","Who do you think this film is made for?"]},
+ {id:"own",title:"The trailer on its own",min:3,goals:"G1",
+  lead:"What does the trailer give you on its own, as something to watch?",
+  probes:["Which element holds it together for you: images, music, sound or story?","What would you need from the full film to make sense of it?"]},
+ {id:"decide",title:"The decision",min:6,goals:"G4",
+  lead:"The film opens in cinemas on 12 February and comes to Netflix in April. What would you do?",leadNote:"The core block. Let them talk before you probe.",
+  probes:["What in the trailer plays a role in that?","What else plays a role?","If you could change one thing in the trailer, what would it be?","How would that change affect your wish to see the film?"]},
+ {id:"prior",title:"Narnia before",min:4,goals:"G3 · G4",
+  say:"Now a few short questions about Narnia.",
+  lead:"Have you seen any of the earlier Narnia films, or read the books? Which ones?",leadNote:"Asked at the end on purpose, so earlier answers are not shaped by it.",
+  probes:["How long ago was that?","From 1 to 5, how much did you like them?","Compared to what you remember, how does this trailer feel to you?","Did you recognise any of the actors?"]},
+ {id:"deep",title:"Deepening",min:2,goals:"",
+  lead:"You mentioned … earlier. Can you tell me more about that?",leadNote:"Room for unexpected but relevant topics. Use their own words.",probes:[]},
+ {id:"close",title:"Closing",min:3,goals:"",
+  lead:"Is there anything else about your experience of the trailer you'd like to share?",
+  probes:[],demo:true,say:"Thank you very much for your time and for sharing your thoughts."}
+];
+const TOTAL=BLOCKS.reduce((a,b)=>a+b.min,0);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+
+let db=null,interviews=[],cur=null,blockIdx=0,view="list",loaded=false;
+let tick=null,runningSince=null;
+
+/* ---------- storage ---------- */
+const LS="narnia-interviews";
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return[]}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(interviews))}catch(e){}}
+let writing=false,dirty=false,saveTimer=null;
+function queueSave(){dirty=true;setSave("Saving…");clearTimeout(saveTimer);saveTimer=setTimeout(flush,700)}
+async function flush(){
+ if(!cur||writing||!dirty)return;dirty=false;writing=true;
+ const data=JSON.parse(JSON.stringify(cur));delete data.id;
+ try{ if(db){await db.collection("interviews").doc(cur.id).set(data)} else {lsSave()} setSave(db?"Saved":"Saved on this device")}
+ catch(e){setSave("Not saved");dirty=true}
+ writing=false;if(dirty)setTimeout(flush,700);
+}
+function setSave(t){const el=$("#save");if(el)el.textContent=t}
+
+/* ---------- list view ---------- */
+function renderList(){
+ view="list";stopClock();
+ const rows=[...interviews].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+ $("#app").innerHTML=`<div class="head"><div class="eyebrow">Semi-structured interview · h_da UX Lab</div>
+  <h1>Narnia: The Magician's Nephew trailer</h1>
+  <p class="rq"><span>Research question</span>${RQ}</p>
+  <p class="muted" style="margin:0;max-width:62ch"><b>Hypothesis:</b> ${HYP}</p>
+  <p class="muted" style="margin:0;max-width:62ch">A guide to run each interview with: ${BLOCKS.length} blocks, about ${TOTAL} minutes. Tick follow-ups as you ask them and take notes per block. It's a roadmap, not a script: follow the person, then come back to it.</p></div>
+  <div class="goals">${GOALS.map(g=>`<div class="goal"><b>${g[0]} · ${g[1]}</b><span>${g[2]}</span></div>`).join("")}</div>
+  <div class="listbar"><h2>Interviews</h2><div style="display:flex;gap:8px;flex-wrap:wrap">${rows.length?`<button type="button" class="primary" id="cmp">Compare interviews</button><button type="button" id="exp">Copy all notes</button><button type="button" id="dl" hidden>Download CSV</button>`:""}<button type="button" ${rows.length?"":'class="primary"'} id="new">New interview</button></div></div>
+  <div class="rows">${!loaded?`<div class="empty">Loading interviews…</div>`:rows.length?rows.map(r=>{const done=!!r.finishedAt;const n=Object.values(r.notes||{}).filter(x=>x&&x.trim()).length;
+   return `<button type="button" class="row" data-id="${esc(r.id)}"><span class="code">${esc(r.code)}</span><span><b>${esc(r.interviewer||"Interviewer not set")}</b><span class="meta"> · ${new Date(r.createdAt).toLocaleDateString()} · ${fmt(r.elapsed||0)} · ${n} block${n===1?"":"s"} with notes</span></span><span class="pill ${done?"done":""}">${done?"Finished":"In progress"}</span></button>`}).join(""):
+   `<div class="empty">No interviews yet. Start one with <b>New interview</b>: each person gets an anonymous code like P01, and your notes are kept per block.</div>`}</div>
+  <p class="notice">Interviews are saved in this browser only. Use Download CSV or Copy all notes to keep them.</p>`;
+ $("#new").onclick=newInterview;
+ document.querySelectorAll(".row").forEach(b=>b.onclick=()=>openInterview(b.dataset.id));
+ const cm=$("#cmp");if(cm)cm.onclick=renderCompare;
+ const ex=$("#exp");if(ex)ex.onclick=async()=>{try{await navigator.clipboard.writeText(exportText());ex.textContent="Copied"}catch(e){ex.textContent="Copy not allowed here"}};
+ const dl=$("#dl");if(dl){dl.hidden=false;dl.onclick=()=>saveFile("narnia-interviews.csv",exportCSV())}
+}
+function newInterview(){
+ const n=interviews.length+1;
+ cur={id:"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:"P"+String(n).padStart(2,"0"),interviewer:"",createdAt:new Date().toISOString(),
+  consentVerbal:false,consentRec:false,elapsed:0,blockTimes:{},probes:{},notes:{},demo:{},finishedAt:null};
+ interviews.push(cur);blockIdx=0;queueSave();renderSession();
+}
+function openInterview(id){cur=interviews.find(x=>x.id===id);if(!cur)return;blockIdx=0;renderSession()}
+
+function saveFile(name,data){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+data],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* ---------- compare view ---------- */
+const INFO=[["Interviewer",r=>r.interviewer||""],["Date",r=>new Date(r.createdAt).toLocaleDateString()],["Length",r=>fmt(r.elapsed||0)],["Consent / recording",r=>(r.consentVerbal?"yes":"no")+" / "+(r.consentRec?"yes":"no")],["Age",r=>r.demo?.age||""],["Grew up in",r=>r.demo?.origin||""],["Field",r=>r.demo?.field||""],["Cinema visits",r=>r.demo?.cinema||""]];
+function cmpRows(){return [...INFO.map(([l,f])=>({label:l,info:true,get:f})),...BLOCKS.filter(b=>b.id!=="watch").map(b=>({label:b.title,goals:b.goals,get:r=>{const n=r.notes?.[b.id]||"";return n===b.template?"":n}}))]}
+function compareTSV(list){const c=v=>String(v??"").replace(/\t/g," ").replace(/\r?\n+/g," / ").trim();
+ return [["",...list.map(r=>r.code)].join("\t"),...cmpRows().map(row=>[row.label,...list.map(r=>c(row.get(r)))].join("\t"))].join("\n")}
+function renderCompare(){
+ view="compare";stopClock();
+ const list=[...interviews].sort((a,b)=>a.code.localeCompare(b.code));
+ const rows=cmpRows();
+ $("#app").innerHTML=`<div class="bar"><button type="button" class="ghost" id="back">← Interviews</button><h2 style="font-size:20px">Comparison · ${list.length} interview${list.length===1?"":"s"}</h2><span class="spacer"></span>
+   <button type="button" id="ctsv">Copy table</button><button type="button" class="primary" id="ccsv" hidden>Download CSV</button></div>
+  <p class="muted" style="margin:14px 0 10px;max-width:70ch">Built from your notes, one column per person. Copy table pastes into Word, Google Docs or Excel as a real table. Unfinished interviews are included and marked.</p>
+  <div class="cmpwrap"><table class="cmp"><thead><tr><th>Block</th>${list.map(r=>`<th>${esc(r.code)}${r.finishedAt?"":` <span class="pill">In progress</span>`}</th>`).join("")}</tr></thead>
+  <tbody>${rows.map(row=>`<tr class="${row.info?"info":""}"><th scope="row">${esc(row.label)}${row.goals?`<small>${esc(row.goals)}</small>`:""}</th>${list.map(r=>{const v=row.get(r);return `<td>${v?esc(v):'<span class="muted">–</span>'}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+ $("#back").onclick=renderList;
+ const t=$("#ctsv");t.onclick=async()=>{try{await navigator.clipboard.writeText(compareTSV(list));t.textContent="Copied"}catch(e){t.textContent="Copy not allowed here"}};
+ const d=$("#ccsv");d.hidden=false;d.onclick=()=>saveFile("narnia-interviews-comparison.csv",compareCSV(list));
+ scrollTo(0,0);
+}
+function compareCSV(list){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;return [["Block",...list.map(r=>r.code)].map(q).join(","),...cmpRows().map(row=>[row.label,...list.map(r=>row.get(r))].map(q).join(","))].join("\n")}
+
+/* ---------- session view ---------- */
+function blockDone(b){const p=(cur.probes[b.id]||[]).length;return `${p}/${b.probes.length}`}
+function renderSession(){
+ view="session";
+ const b=BLOCKS[blockIdx];
+ const elapsedBlock=(cur.blockTimes[b.id]||0);
+ $("#app").innerHTML=`<div class="bar">
+   <button type="button" class="ghost" id="back">← Interviews</button>
+   <span class="who">${esc(cur.code)}</span>
+   <input type="text" id="interviewer" placeholder="Interviewer name" value="${esc(cur.interviewer)}" style="max-width:200px">
+   <span class="spacer"></span>
+   <span class="clock" id="clock">${fmt(cur.elapsed)}</span>
+   <button type="button" id="play">${runningSince?"Pause":"Start timer"}</button>
+   <span class="save" id="save"></span></div>
+  <div class="layout">
+   <nav class="rail" aria-label="Blocks">${BLOCKS.map((x,i)=>`<button type="button" data-i="${i}" aria-current="${i===blockIdx}"><span>${x.title}</span><span class="tick ${x.probes.length&&(cur.probes[x.id]||[]).length===x.probes.length?"full":""}">${x.probes.length?blockDone(x):(cur.notes[x.id]?"✓":"")}</span></button>`).join("")}</nav>
+   <section class="block">
+    <div class="blockhead"><h2>${b.title}</h2><span class="target" id="btarget">${fmt(elapsedBlock)} / ~${b.min} min${b.goals?" · "+b.goals:""}</span></div>
+    ${b.say?`<p class="say">${esc(b.say)}</p>`:""}
+    ${b.consent?`<div class="sec"><span class="lbl">Consent</span><div class="checks">
+      <label class="probe"><input type="checkbox" id="cv" ${cur.consentVerbal?"checked":""}><span>Participant agreed to take part</span></label>
+      <label class="probe"><input type="checkbox" id="cr" ${cur.consentRec?"checked":""}><span>Participant agreed to an audio recording (date and agreement documented)</span></label></div>
+      ${!cur.consentVerbal?`<p class="warnline">Get consent before you continue.</p>`:""}</div>`:""}
+    <p class="lead">${esc(b.lead)}${b.leadNote?`<small>${esc(b.leadNote)}</small>`:""}</p>
+    ${b.probes.length?`<div class="sec"><span class="lbl">Follow-up probes · use if needed</span>${b.probes.map((p,i)=>`<label class="probe"><input type="checkbox" id="p_${b.id}_${i}" data-p="${i}" ${(cur.probes[b.id]||[]).includes(i)?"checked":""}><span>${esc(p)}</span></label>`).join("")}</div>`:""}
+    <div class="sec"><label class="lbl" for="notes">Notes</label><textarea id="notes" placeholder="Write their words as closely as you can. Mark quotes with “…” and reactions with the time.">${esc(cur.notes[b.id]??b.template??"")}</textarea></div>
+    ${b.demo?`<div class="sec"><span class="lbl">About the participant</span><div class="demo">
+      ${[["age","Age"],["origin","Where they grew up"],["field","Field of study or work"],["cinema","How often they go to the cinema"]].map(([k,l])=>`<label for="d_${k}">${l}<input type="text" id="d_${k}" data-d="${k}" value="${esc(cur.demo[k]||"")}"></label>`).join("")}</div></div>`:""}
+    <div class="nav">${blockIdx>0?`<button type="button" id="prev">Previous block</button>`:"<span></span>"}
+     ${blockIdx<BLOCKS.length-1?`<button type="button" class="primary" id="next">Next block</button>`:`<button type="button" class="primary" id="finish">${cur.finishedAt?"Finished · back to list":"Finish interview"}</button>`}</div>
+    <div class="rules">${["One question at a time","Use their words","No examples or suggestions","Accept every answer","More what and how, less why","Silence is fine"].map(r=>`<span>${r}</span>`).join("")}</div>
+   </section></div>`;
+ setSave(dirty||writing?"Saving…":"");
+ $("#back").onclick=()=>{flush();renderList()};
+ $("#interviewer").oninput=e=>{cur.interviewer=e.target.value;queueSave()};
+ $("#play").onclick=()=>{runningSince?stopClock():startClock();$("#play").textContent=runningSince?"Pause":"Start timer"};
+ document.querySelectorAll(".rail button").forEach(x=>x.onclick=()=>go(+x.dataset.i));
+ $("#notes").oninput=e=>{cur.notes[b.id]=e.target.value;queueSave()};
+ document.querySelectorAll("[data-p]").forEach(c=>c.onchange=()=>{const s=new Set(cur.probes[b.id]||[]);c.checked?s.add(+c.dataset.p):s.delete(+c.dataset.p);cur.probes[b.id]=[...s].sort();queueSave();refreshRail()});
+ document.querySelectorAll("[data-d]").forEach(c=>c.oninput=()=>{cur.demo[c.dataset.d]=c.value;queueSave()});
+ const cv=$("#cv");if(cv)cv.onchange=()=>{cur.consentVerbal=cv.checked;queueSave();renderSession()};
+ const cr=$("#cr");if(cr)cr.onchange=()=>{cur.consentRec=cr.checked;queueSave()};
+ const p=$("#prev");if(p)p.onclick=()=>go(blockIdx-1);
+ const n=$("#next");if(n)n.onclick=()=>go(blockIdx+1);
+ const f=$("#finish");if(f)f.onclick=()=>{if(!cur.finishedAt){cur.finishedAt=new Date().toISOString();stopClock();queueSave();flush()}renderList()};
+}
+function refreshRail(){document.querySelectorAll(".rail button").forEach(x=>{const bl=BLOCKS[+x.dataset.i];const t=x.querySelector(".tick");if(bl.probes.length){t.textContent=blockDone(bl);t.classList.toggle("full",(cur.probes[bl.id]||[]).length===bl.probes.length)}})}
+function go(i){blockIdx=Math.max(0,Math.min(BLOCKS.length-1,i));renderSession();scrollTo(0,0)}
+function startClock(){if(runningSince)return;runningSince=Date.now();tick=setInterval(()=>{
+  const now=Date.now(),d=(now-runningSince)/1000;runningSince=now;cur.elapsed+=d;const id=BLOCKS[blockIdx].id;cur.blockTimes[id]=(cur.blockTimes[id]||0)+d;
+  const c=$("#clock");if(c){c.textContent=fmt(cur.elapsed);c.classList.toggle("over",cur.elapsed>TOTAL*60)}
+  const t=$("#btarget");if(t){const b=BLOCKS[blockIdx];t.textContent=`${fmt(cur.blockTimes[id])} / ~${b.min} min${b.goals?" · "+b.goals:""}`}
+  if(Math.floor(cur.elapsed)%30===0)queueSave()},1000)}
+function stopClock(){clearInterval(tick);tick=null;if(runningSince){runningSince=null;if(cur)queueSave()}}
+
+/* ---------- export ---------- */
+function exportText(){return [...interviews].sort((a,b)=>a.code.localeCompare(b.code)).map(r=>[
+ `=== ${r.code} · ${r.interviewer||"?"} · ${new Date(r.createdAt).toLocaleString()} · ${fmt(r.elapsed||0)}`,
+ `Consent: ${r.consentVerbal?"yes":"no"} · Recording: ${r.consentRec?"yes":"no"}`,
+ `Participant: ${Object.entries(r.demo||{}).map(([k,v])=>k+": "+v).join(" · ")}`,
+ ...BLOCKS.filter(b=>r.notes?.[b.id]).map(b=>`\n[${b.title}]\n${r.notes[b.id]}`)].join("\n")).join("\n\n")}
+function exportCSV(){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+ const cols=["code","interviewer","createdAt","minutes","consent","recording","age","origin","field","cinema",...BLOCKS.map(b=>b.id)];
+ return [cols.join(","),...interviews.map(r=>[r.code,r.interviewer,r.createdAt,((r.elapsed||0)/60).toFixed(1),r.consentVerbal,r.consentRec,r.demo?.age,r.demo?.origin,r.demo?.field,r.demo?.cinema,...BLOCKS.map(b=>r.notes?.[b.id])].map(q).join(","))].join("\n")}
+
+/* ---------- boot ---------- */
+interviews=lsLoad();renderList();
+(async()=>{
+ let ok=false;
+ if(window.claude){try{db=await claude.use("db")}catch(e){db=null}}
+ if(db){
+  const t=setTimeout(()=>{if(!ok){db=null;loaded=true;if(view==="list")renderList()}},10000);
+  db.collection("interviews").onSnapshot(snap=>{ok=true;clearTimeout(t);
+    const remote=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const map=new Map(remote.map(r=>[r.id,r]));
+    if(cur&&map.has(cur.id))map.set(cur.id,cur);  // keep the open interview as edited here
+    interviews=[...map.values()];if(cur&&!map.has(cur.id))interviews.push(cur);
+    loaded=true;if(view==="list")renderList();else if(view==="compare")renderCompare()},()=>{ok=true;clearTimeout(t);db=null;loaded=true;interviews=lsLoad();if(view==="list")renderList()});
+ } else {loaded=true;if(view==="list")renderList()}
+})();
+</script>
+
+</body></html>
