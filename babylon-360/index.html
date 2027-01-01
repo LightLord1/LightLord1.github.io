@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بابل ۳۶۰</title>
+<meta name="description" content="A full-screen 360 degree panorama viewer of ancient Babylon with eight places to switch between: the hanging gardens at golden hour, the blue Ishtar Gate during a procession, the crowded Processional Way with its lion walls and market stalls, the candlelit temple of Marduk with its golden statue, a mud-brick family home with a bread oven, the Euphrates riverbank with round reed boats and a bridge, a rooftop of astronomers under the Milky Way, and a torchlit royal feast in the blue throne hall. Each opens as a little planet and dives inside; drag to look around, scroll or pinch to zoom, auto-rotate, fullscreen. Persian interface. Also: 360 photo sphere, virtual tour, equirectangular panorama.">
+<style>
+body{margin:0;height:100dvh;overflow:hidden;background:#3a2c1c;color:#fff6e2;color-scheme:dark;font:500 16px/1.5 Vazirmatn,Tahoma,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:0;transition:opacity .35s}
+canvas.g{cursor:grabbing}
+#msg{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none}
+#hint{position:fixed;bottom:76px;inset-inline:0;margin-inline:auto;width:fit-content;max-width:calc(100% - 24px);padding:6px 14px;border-radius:6px;background:#3a2414d9;text-align:center;pointer-events:none;text-shadow:0 1px 6px #000a;transition:opacity .6s}
+nav{position:fixed;inset-inline:0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding-inline:12px;pointer-events:none}
+button{pointer-events:auto;min-height:44px;min-width:44px;padding:0 16px;border:0;border-radius:6px;background:#3a2414d9;color:inherit;font:inherit;cursor:pointer}
+button:hover{background:#5a3820}button[aria-pressed=true]{background:#f3d08a;color:#2c1a0c}
+button:focus-visible,canvas:focus-visible{outline:3px solid #f3d08a;outline-offset:-3px}
+#nav{bottom:20px}#places{top:20px}@media(max-width:480px){nav{gap:6px;padding-inline:6px}button{padding:0 10px;font-size:14px}}@media(max-width:1060px){#places{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;pointer-events:auto;scrollbar-width:none}#places button{flex:none}}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="نمای ۳۶۰ درجه بابل؛ با کلیدهای جهت‌نما بچرخ"></canvas>
+<div id="msg" role="status">در حال باز کردن بابل…</div>
+<div id="hint" hidden>بکش تا دورت رو ببینی؛ با اسکرول یا دو انگشت زوم کن</div>
+<nav id="places" aria-label="مکان‌ها" hidden>
+<button id="garden" aria-pressed="false">باغ‌های معلق</button>
+<button id="gate" aria-pressed="false">دروازه ایشتار</button>
+<button id="street" aria-pressed="false">راه تشریفات</button>
+<button id="temple" aria-pressed="false">معبد مردوک</button>
+<button id="house" aria-pressed="false">خانه بابلی</button>
+<button id="river" aria-pressed="false">کنار فرات</button>
+<button id="stars" aria-pressed="false">بام ستاره‌شناسان</button>
+<button id="feast" aria-pressed="false">ضیافت شاه</button>
+</nav>
+<nav id="nav" hidden>
+<button id="planet" aria-pressed="false">نمای سیاره</button>
+<button id="spin" aria-pressed="false">چرخش خودکار</button>
+<button id="full">تمام‌صفحه</button>
+</nav>
+<script>
+{
+const $=i=>document.getElementById(i),c=$('c'),D=Math.PI/180;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// yaw/pitch in degrees; d blends normal perspective (0) into little planet (1)
+const SCENES={garden:{src:'pano.jpg',yaw:-62},gate:{src:'gate.jpg',yaw:0},street:{src:'street.jpg',yaw:0},temple:{src:'temple.jpg',yaw:0,pitch:10},house:{src:'house.jpg',yaw:-4,pitch:3},river:{src:'river.jpg',yaw:20,pitch:4},stars:{src:'stars.jpg',yaw:4,pitch:14},feast:{src:'feast.jpg',yaw:0,pitch:0}},shots={};
+let scene='feast',busy=false;
+const START={yaw:0,pitch:-3,fov:82,d:0},PLANET={yaw:0,pitch:-90,fov:285,d:1};
+let v={...(calm?START:PLANET)},fly=null,vy=0,vp=0,spin=false,last=0,raf=0,ready=false;
+const gl=c.getContext('webgl',{antialias:false});
+const fail=t=>{$('msg').hidden=false;$('msg').textContent=t};
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS=`precision highp float;uniform vec2 res;uniform vec4 v;uniform float k;uniform sampler2D t;
+const float PI=3.14159265359;
+void main(){
+ vec2 p=(gl_FragCoord.xy*2.-res)/sqrt(res.x*res.y)*k;
+ float r=length(p),d=v.w,q=r*r/((d+1.)*(d+1.));
+ float co=(-q*d+sqrt(max(0.,q*q*d*d-(q+1.)*(q*d*d-1.))))/(q+1.);
+ vec3 n=normalize(vec3(p*(d+co)/(d+1.),-co));
+ float a=cos(v.y),b=sin(v.y);
+ n=vec3(n.x,a*n.y-b*n.z,b*n.y+a*n.z);
+ float lon=atan(n.x,-n.z)+v.x,lat=asin(clamp(n.y,-1.,1.));
+ gl_FragColor=texture2D(t,vec2(lon/(2.*PI)+.5,.5-lat/PI));
+}`;
+let U={};
+function setup(){
+ const P=gl.createProgram();
+ for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(P,h)}
+ gl.linkProgram(P);gl.useProgram(P);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ for(const n of['res','v','k'])U[n]=gl.getUniformLocation(P,n);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+}
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const go=()=>{if(ready&&!raf)raf=requestAnimationFrame(frame)};
+function frame(now){
+ raf=0;const dt=Math.min(50,now-last||16);last=now;let more=false;
+ if(fly){
+  const t=clamp((now-(fly.t0??=now))/fly.ms,0,1),e=t<.5?4*t**3:1-(2-2*t)**3/2;
+  for(const k in v)v[k]=fly.a[k]+(fly.b[k]-fly.a[k])*e;
+  if(t<1)more=true;else fly=null;
+ }else if(!ptr.size){
+  if(Math.abs(vy)+Math.abs(vp)>.002){v.yaw+=vy*dt;v.pitch+=vp*dt;const f=Math.exp(-dt/260);vy*=f;vp*=f;more=true}
+  if(spin){v.yaw+=dt*.005;more=true}
+ }
+ if(!fly)v.pitch=clamp(v.pitch,-90,90);
+ const s=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*s),h=Math.round(c.clientHeight*s);
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ gl.viewport(0,0,w,h);
+ const f=v.fov*D/2;
+ gl.uniform2f(U.res,w,h);gl.uniform4f(U.v,(v.yaw%360)*D,v.pitch*D,0,v.d);
+ gl.uniform1f(U.k,(v.d+1)*Math.sin(f)/(v.d+Math.cos(f)));
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ if(more)go();
+}
+let inPlanet=!calm;
+function travel(planet){
+ inPlanet=planet;$('planet').setAttribute('aria-pressed',planet);
+ const b={...(planet?PLANET:START),yaw:v.yaw,...(planet?{}:{pitch:SCENES[scene].pitch??START.pitch})};
+ vy=vp=0;if(calm){v=b}else fly={a:{...v},b,ms:2600};go();
+}
+const ptr=new Map();let pinch=0;
+const zoom=f=>{v.fov=inPlanet?clamp(v.fov*f,200,310):clamp(v.fov*f,35,100);go()};
+const gap=()=>{const[a,b]=[...ptr.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+c.onpointerdown=e=>{if(fly)return;c.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});vy=vp=0;c.classList.add('g');$('hint').style.opacity=0;if(ptr.size===2)pinch=gap()};
+c.onpointermove=e=>{
+ const o=ptr.get(e.pointerId);if(!o)return;
+ const dx=e.clientX-o.x,dy=e.clientY-o.y,dt=Math.max(1,e.timeStamp-o.t);
+ Object.assign(o,{x:e.clientX,y:e.clientY,t:e.timeStamp});
+ if(ptr.size===2){const g=gap();zoom(pinch/g);pinch=g;return}
+ const q=Math.min(v.fov,120)/Math.sqrt(c.clientWidth*c.clientHeight),y=-dx*q,p=inPlanet?0:dy*q;
+ v.yaw+=y;v.pitch+=p;vy=vy*.6+y/dt*.4;vp=vp*.6+p/dt*.4;go()};
+const up=e=>{const o=ptr.get(e.pointerId);if(!o)return;if(e.timeStamp-o.t>80||ptr.size>1||calm)vy=vp=0;ptr.delete(e.pointerId);if(!ptr.size)c.classList.remove('g');go()};
+c.onpointerup=c.onpointercancel=up;
+c.addEventListener('wheel',e=>{e.preventDefault();if(!fly)zoom(Math.exp(clamp(e.deltaY,-120,120)*.0012))},{passive:false});
+c.onkeydown=e=>{
+ const k={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];
+ if(fly)return;
+ if(k){e.preventDefault();v.yaw+=k[0];if(!inPlanet)v.pitch+=k[1];go()}
+ else if(e.key==='+'||e.key==='=')zoom(.92);else if(e.key==='-')zoom(1.08)};
+$('planet').onclick=()=>travel(!inPlanet);
+$('spin').onclick=()=>{spin=!spin;$('spin').setAttribute('aria-pressed',spin);go()};
+$('full').hidden=!document.fullscreenEnabled;
+$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch?.(()=>{$('full').hidden=true})};
+new ResizeObserver(go).observe(c);
+c.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false});
+c.addEventListener('webglcontextrestored',()=>{setup();upload();ready=true;go()});
+const shot=async id=>shots[id]??=await(async()=>{const r=await fetch(SCENES[id].src);if(!r.ok)throw Error(r.status);return r.blob()})();
+let pic;
+const upload=()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,pic);
+async function enter(id){
+ if(busy)return;busy=true;
+ try{
+  c.style.opacity=0;
+  const[next]=await Promise.all([shot(id).then(b=>createImageBitmap(b)),new Promise(r=>setTimeout(r,ready?350:0))]);
+  pic?.close();pic=next;scene=id;upload();ready=true;fly=null;vy=vp=0;
+  inPlanet=!calm;v={...(calm?START:PLANET),yaw:SCENES[id].yaw};if(calm)v.pitch=SCENES[id].pitch??START.pitch;
+  for(const k in SCENES)$(k).setAttribute('aria-pressed',k===id);
+  $('msg').hidden=true;$('nav').hidden=$('places').hidden=false;c.style.opacity=1;go();
+  const b=$(id),n=$('places');n.scrollBy({left:b.getBoundingClientRect().left+b.offsetWidth/2-innerWidth/2,behavior:calm?'auto':'smooth'});
+  if(!calm)setTimeout(()=>travel(false),700);
+ }catch(e){console.error(e);if(ready)c.style.opacity=1;else fail('عکس باز نشد؛ صفحه رو یه بار تازه کن.')}
+ busy=false;
+}
+for(const k in SCENES)$(k).onclick=()=>{if(k!==scene)enter(k)};
+async function load(){
+ if(!gl)return fail('این مرورگر از WebGL پشتیبانی نمی‌کنه؛ با یه مرورگر دیگه باز کن.');
+ setup();await enter(scene);
+ $('hint').hidden=false;setTimeout(()=>{$('hint').style.opacity=0},9000);
+ for(const k in SCENES)shot(k).catch(()=>{});
+}
+load();
+}
+</script></body></html>
